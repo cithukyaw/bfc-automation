@@ -1,0 +1,81 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// Topics for content generation
+model Topic {
+  id          String   @id @default(cuid())
+  title       String
+  description String
+  category    String   // AI, software, cybersecurity, technology, etc.
+  status      String   @default("available") // available, used, archived
+  usedAt      DateTime?
+  createdAt   DateTime @default(now())
+
+  posts       Post[]
+
+  @@map("topics")
+}
+
+// Generated posts
+model Post {
+  id               String    @id @default(cuid())
+  topicId          String
+  title            String
+  content          String    // Burmese post body
+  imageKey         String?   // Object-storage key
+  imageUrl         String?   // Delivery URL
+  status           String    @default("queued") // queued, generating_text, reviewing, generating_image, pending_approval, approved, publishing, published, rejected, failed
+  weeklyCycleKey   String    @unique // Unique identifier for the weekly generation cycle
+  approvedAt       DateTime?
+  publishedAt      DateTime?
+  facebookPostId   String?   // Facebook's returned post ID
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  topic            Topic     @relation(fields: [topicId], references: [id])
+  generationLogs   GenerationLog[]
+  publishingLogs   PublishingLog[]
+
+  @@map("posts")
+}
+
+// Generation logs for AI provider calls
+model GenerationLog {
+  id              String   @id @default(cuid())
+  postId          String
+  provider        String   // gemini, etc.
+  model           String
+  agentName       String   // content-creator, content-reviewer
+  promptVersion   String?
+  status          String   // success, failure
+  duration        Int?     // milliseconds
+  errorMessage    String?
+  createdAt       DateTime @default(now())
+
+  post            Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@map("generation_logs")
+}
+
+// Publishing logs for Facebook API calls
+model PublishingLog {
+  id              String   @id @default(cuid())
+  postId          String
+  attemptAt       DateTime @default(now())
+  status          String   // success, failure
+  facebookResponse String? // Sanitized response
+  errorMessage    String?
+
+  post            Post     @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  @@map("publishing_logs")
+}
