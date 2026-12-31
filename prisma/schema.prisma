@@ -44,6 +44,7 @@ model Post {
   topic           Topic           @relation(fields: [topic_id], references: [id])
   generation_logs GenerationLog[]
   publishing_logs PublishingLog[]
+  review_logs     ReviewLog[]
 
   @@map("posts")
 }
@@ -58,12 +59,34 @@ model GenerationLog {
   prompt_version String?  @map("prompt_version")
   status         String // success, failure
   duration       Int? // milliseconds
+  tokens_used    Int?     @map("tokens_used")
   error_message  String?  @map("error_message")
   created_at     DateTime @default(now()) @map("created_at")
 
   post Post @relation(fields: [post_id], references: [id], onDelete: Cascade)
 
   @@map("generation_logs")
+}
+
+// Review logs for Content Reviewer agent
+model ReviewLog {
+  id               String   @id @default(cuid())
+  post_id          String   @map("post_id")
+  revision_attempt Int      @map("revision_attempt") // 1, 2, etc.
+  decision         String // pass, revise, needs_human_attention
+  issues           String[] // Array of identified issues
+  suggestions      String[] // Array of suggestions
+  feedback         String? // Overall feedback
+  provider         String // gemini
+  model            String
+  prompt_version   String   @map("prompt_version")
+  tokens_used      Int?     @map("tokens_used")
+  duration         Int? // milliseconds
+  created_at       DateTime @default(now()) @map("created_at")
+
+  post Post @relation(fields: [post_id], references: [id], onDelete: Cascade)
+
+  @@map("review_logs")
 }
 
 // Publishing logs for Facebook API calls

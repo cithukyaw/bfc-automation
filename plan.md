@@ -432,7 +432,7 @@ Check the provider's usage rights, content rules, rate limits, and pricing.
 - Failed image generation can be retried without creating duplicate posts.
 - The reviewer can request a replacement image.
 
-## Phase 7 — Review and Approval Dashboard
+## Phase 7 — Post Management, Review and Approval Dashboard
 
 **Goal:** Make human approval the required gate before publishing.
 

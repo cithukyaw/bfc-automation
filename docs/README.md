@@ -1,253 +1,295 @@
-# BFC Automation Documentation
+# BFC Automation - Documentation Index
 
-Documentation for the Weekly Burmese Facebook Content Automation project.
+## Project Documentation
 
-## Overview
+This folder contains comprehensive documentation for the Burmese Facebook Content Automation project.
 
-This system generates one AI/technology post per week in Burmese for Facebook, with mandatory human approval before publishing.
+---
 
-## Implementation Phases
+## Implementation Plan
 
-| Phase | Status | Documentation |
-|-------|--------|---------------|
-| Phase 0 | ✅ Complete | Validate external services |
-| Phase 1 | ✅ Complete | Project foundation |
-| Phase 2 | ✅ Complete | Database design |
-| Phase 3 | ✅ Complete | Topic management |
-| **Phase 4** | **✅ Complete** | **Content Creator Agent** |
-| Phase 5 | 🔄 Next | Content Reviewer Agent |
-| Phase 6 | 📋 Planned | Image generation |
-| Phase 7 | 📋 Planned | Review dashboard |
-| Phase 8 | 📋 Planned | Facebook publishing |
-| Phase 9 | 📋 Planned | Weekly automation |
-| Phase 10 | 📋 Planned | Notifications |
-| Phase 11 | 📋 Planned | Testing and launch |
+**📄 [plan.md](./plan.md)** - Complete project plan with 11 phases, technology stack, architecture, and implementation roadmap.
 
-## Phase 4: Content Creator Agent
+---
 
-### Quick Start
+## Phase Completion Reports
 
-1. **Get API Key**: [Google AI Studio](https://aistudio.google.com/app/apikey)
-2. **Configure**: Add `GOOGLE_AI_API_KEY` to `.env.local`
-3. **Test**: `curl http://localhost:3001/api/test-creator`
+### ✅ Phase 0: Validation (Completed)
+- External services validated
+- Gemini API tested with Burmese content
+- Database connection verified
 
-### Documentation
+### ✅ Phase 1: Project Foundation (Completed)
+**📄 [phase1-completion-report.md](./phase1-completion-report.md)**
+- Next.js App Router + TypeScript
+- NextAuth.js authentication
+- Environment variable validation
+- Vercel deployment ready
 
-- **[Content Creator Agent](./content-creator-agent.md)** - Full technical documentation
-- **[Phase 4 Setup Guide](./phase-4-setup.md)** - Step-by-step setup instructions
-- **[Phase 4 Verification](./phase-4-verification.md)** - Contract compliance checklist
+### ✅ Phase 2: Database Design (Completed)
+**📄 [phase2-completion-report.md](./phase2-completion-report.md)**
+- PostgreSQL schema with Prisma ORM
+- Tables: topics, posts, generation_logs, publishing_logs
+- Workflow status tracking
+- Weekly cycle uniqueness constraints
 
-### Key Features
+### ✅ Phase 3: Topic Management (Completed)
+**📄 [phase3-completion-report.md](./phase3-completion-report.md)**
+- Topic CRUD operations
+- Dashboard interface
+- 25+ AI/technology topics seeded
+- Topic selection logic to avoid repetition
 
-- ✅ Natural Burmese-language content generation
-- ✅ Structured JSON output with validation
-- ✅ Type-safe schemas (Zod + TypeScript)
-- ✅ Version-controlled prompts
-- ✅ Comprehensive error handling
-- ✅ Generation metadata logging
-- ✅ Test endpoint for validation
+### ✅ Phase 4: Content Creator Agent (Completed)
+**📄 [phase4-completion-report.md](./phase4-completion-report.md)**
+- Gemini API integration
+- Burmese content generation agent
+- Versioned prompts and schema validation
+- JSON structured output with hashtags and image prompts
+- Comprehensive metadata logging
+
+### ✅ Phase 5: Content Reviewer Agent (Completed)
+**📄 [phase5-completion-report.md](./phase5-completion-report.md)** ⭐
+**📄 [phase5-implementation.md](./phase5-implementation.md)**
+- Content Reviewer agent with Burmese language evaluation
+- Workflow with revision loop (maximum 2 attempts)
+- Three decision types: pass, revise, needs_human_attention
+- Review logs with issues, suggestions, and feedback
+- Schema validation on all outputs
+- Error handling without data loss
+
+---
+
+## Upcoming Phases
+
+### 🔜 Phase 6: Image Generation and Storage
+- Image generation API integration
+- Cloudflare R2 object storage
+- Image regeneration capability
+- Image-text draft linking
+
+### 🔜 Phase 7: Post Management, Review and Approval Dashboard
+- Review dashboard with post editor
+- Image preview and regeneration
+- Approval workflow with state management
+- Generation and publishing history
+
+### 🔜 Phase 8: Facebook Page Publishing
+- Meta Graph API integration
+- Page access token management
+- Publishing with text and image
+- Duplicate prevention and retry logic
+
+### 🔜 Phase 9: Weekly Automation
+- Vercel Cron scheduled generation
+- Idempotent workflow with cycle keys
+- Manual trigger capability
+- Status monitoring
+
+### 🔜 Phase 10: Notifications and Operational Reliability
+- Dashboard notifications
+- Error logging and retry controls
+- Usage monitoring
+- Backup procedures
+
+### 🔜 Phase 11: Testing and Launch
+- End-to-end testing
+- Failure scenario coverage
+- Launch checklist completion
+
+---
+
+## Technical Documentation
 
 ### Architecture
 
 ```
-Content Creator Agent
-├─ System Prompt (version-controlled)
-├─ Gemini Provider (reusable)
-├─ Schema Validation (Zod)
-└─ Database Logging
+Vercel Cron Scheduler
+       ↓
+Protected API Endpoint (/api/cron/generate)
+       ↓
+Workflow Orchestrator (generate-weekly-post.ts)
+       ↓
+  ┌────┴─────┐
+  ↓          ↓
+Content   Content
+Creator  Reviewer
+(Agent)   (Agent)
+       ↓
+  Review Loop
+  (Max 2 Attempts)
+       ↓
+  Image Generation
+       ↓
+  Object Storage (R2)
+       ↓
+  Neon PostgreSQL
+       ↓
+  Review Dashboard
+       ↓
+  Human Approval
+       ↓
+Facebook Graph API
+       ↓
+Facebook Page
 ```
 
-### Files Added in Phase 4
+### Technology Stack
 
-```
-├── app/api/test-creator/route.ts
-├── docs/
-│   ├── content-creator-agent.md
-│   ├── phase-4-setup.md
-│   └── phase-4-verification.md
-├── lib/validation/agent-schemas.ts
-└── server/
-    ├── agents/
-    │   ├── content-creator.ts
-    │   └── prompts/content-creator.txt
-    └── providers/gemini.ts
-```
+| Component | Technology | Status |
+|---|---|---|
+| Framework | Next.js 16 (App Router) | ✅ |
+| Language | TypeScript | ✅ |
+| Database | Neon PostgreSQL | ✅ |
+| ORM | Prisma | ✅ |
+| Authentication | NextAuth.js | ✅ |
+| Text AI | Google Gemini (gemini-3.8-flash) | ✅ |
+| Image AI | TBD (Phase 6) | 🔜 |
+| Object Storage | Cloudflare R2 | 🔜 |
+| Hosting | Vercel | ✅ |
+| Publishing | Meta Graph API | 🔜 |
 
-## Project Structure
+### Current Features
 
-```
-bfc-automation/
-├── app/                    # Next.js App Router
-│   ├── (admin)/           # Protected admin pages
-│   │   ├── dashboard/
-│   │   ├── posts/
-│   │   └── topics/
-│   └── api/               # API routes
-│       ├── auth/
-│       ├── health/
-│       ├── topics/
-│       └── test-creator/  # Phase 4: Test endpoint
-├── components/            # React components
-├── docs/                  # Documentation (you are here)
-├── lib/                   # Shared utilities
-│   ├── auth/             # NextAuth configuration
-│   ├── db/               # Prisma client
-│   └── validation/       # Zod schemas
-├── prisma/               # Database schema & migrations
-├── scripts/              # Setup scripts
-└── server/               # Server-side services
-    ├── agents/           # AI agents
-    │   ├── content-creator.ts
-    │   └── prompts/      # Version-controlled prompts
-    ├── providers/        # External API integrations
-    │   └── gemini.ts
-    └── services/         # Business logic
-```
+✅ **User Authentication**
+- NextAuth.js with credential provider
+- Protected admin routes
+- Session management
 
-## Technology Stack
+✅ **Topic Management**
+- CRUD operations for content topics
+- Category organization
+- Status tracking (available, used, archived)
+- Recently-used filtering
 
-| Component | Technology |
-|-----------|-----------|
-| Framework | Next.js 15 App Router + TypeScript |
-| Database | Neon PostgreSQL + Prisma ORM |
-| Authentication | NextAuth.js |
-| Validation | Zod |
-| AI Provider | Google Gemini API |
-| Hosting | Vercel (planned) |
-| Image Storage | Cloudflare R2 (planned) |
-| Publishing | Meta Graph API (planned) |
+✅ **Content Creator Agent**
+- Burmese language post generation
+- Technical term explanations
+- Engaging opening sentences
+- Hashtag generation
+- Image prompt creation
+- Source reference tracking
 
-## Environment Variables
+✅ **Content Reviewer Agent**
+- Burmese spelling and grammar checks
+- Naturalness evaluation
+- Clarity and tone assessment
+- Unsupported claims identification
+- Structured feedback (issues, suggestions)
+- Three decision types with workflow integration
 
-Required for Phase 4:
+✅ **Generation Workflow**
+- Topic selection with deduplication
+- Creator-Reviewer revision loop
+- Maximum 2 revision attempts
+- Automatic status transitions
+- Comprehensive logging
 
-```bash
-# Database
-DATABASE_URL="postgresql://..."
+✅ **Database Tracking**
+- Topics with usage timestamps
+- Posts with workflow status
+- Generation logs (agent, model, tokens, duration)
+- Review logs (decision, issues, suggestions, feedback)
+- Weekly cycle uniqueness
 
-# NextAuth
-NEXTAUTH_URL="http://localhost:3001"
-NEXTAUTH_SECRET="..."
-
-# Admin
-ADMIN_USERNAME="admin"
-ADMIN_PASSWORD_HASH="..."
-
-# AI Provider (Phase 4)
-GOOGLE_AI_API_KEY="..."
-```
-
-See `.env.example` for full list.
-
-## Database Schema
-
-### Core Tables
-
-- **topics** - Curated content topics
-- **posts** - Generated posts and their status
-- **generation_logs** - AI provider call logs
-- **publishing_logs** - Facebook API call logs
-
-See `prisma/schema.prisma` for complete schema.
+---
 
 ## Development
 
-### Commands
+### Environment Setup
 
 ```bash
-# Development
-npm run dev              # Start dev server (port 3001)
+# Install dependencies
+npm install
 
-# Database
-npm run db:generate      # Generate Prisma client
-npm run db:push          # Push schema changes
-npm run db:migrate       # Create migration
-npm run db:studio        # Open Prisma Studio
-npm run db:seed          # Seed database
+# Setup database
+npx prisma generate
+npx prisma migrate deploy
 
-# Build & Deploy
-npm run build            # Build for production
-npm run start            # Start production server
-npm run lint             # Run ESLint
+# Run development server
+npm run dev
 ```
 
-### Testing
+### Testing Endpoints
 
 ```bash
-# Type checking
-npx tsc --noEmit
+# Check current week
+curl http://localhost:3001/api/test/generate-post
 
-# Test Content Creator (Phase 4)
-curl http://localhost:3001/api/test-creator
-
-# Test with specific topic
-curl http://localhost:3001/api/test-creator?topicId=<topic-id>
+# Generate test post
+curl -X POST http://localhost:3001/api/test/generate-post \
+  -H "Content-Type: application/json" \
+  -d '{"weeklyCycleKey": "TEST-2026-W01"}'
 ```
 
-## Workflow Overview
+### Database Management
 
-```
-┌─────────────────────────────────────────────────┐
-│          Weekly Scheduled Trigger               │
-│              (Vercel Cron)                      │
-└──────────────────┬──────────────────────────────┘
-                   │
-                   v
-         ┌─────────────────────┐
-         │  Select Topic       │
-         │  (from database)    │
-         └─────────┬───────────┘
-                   │
-                   v
-         ┌─────────────────────┐
-         │ Content Creator     │◄── Phase 4 (Complete)
-         │ (Gemini API)        │
-         └─────────┬───────────┘
-                   │
-                   v
-         ┌─────────────────────┐
-         │ Content Reviewer    │◄── Phase 5 (Next)
-         │ (validate quality)  │
-         └─────────┬───────────┘
-                   │
-                   v
-         ┌─────────────────────┐
-         │ Generate Image      │◄── Phase 6 (Planned)
-         │ (image API)         │
-         └─────────┬───────────┘
-                   │
-                   v
-         ┌─────────────────────┐
-         │ Human Review        │◄── Phase 7 (Planned)
-         │ (dashboard)         │
-         └─────────┬───────────┘
-                   │
-              [Approve?]
-                   │
-                   v
-         ┌─────────────────────┐
-         │ Publish to Facebook │◄── Phase 8 (Planned)
-         │ (Meta Graph API)    │
-         └─────────────────────┘
+```bash
+# Open Prisma Studio
+npx prisma studio
+
+# Create migration
+npx prisma migrate dev --name migration_name
+
+# Check results
+npx tsx scripts/check-phase5-results.ts
+npx tsx scripts/view-successful-post.ts
 ```
 
-## Contributing
+---
 
-This is a personal project. For questions or issues:
+## Project Status
 
-1. Check existing documentation
-2. Review error logs in database
-3. Test with provided endpoints
-4. Verify environment configuration
+**Current Phase:** Phase 5 Complete ✅
+**Next Phase:** Phase 6 - Image Generation and Storage
+**Overall Progress:** 5 / 11 phases (45%)
 
-## License
+**Core Automation Status:**
+- ✅ Topic management
+- ✅ Content generation (Burmese)
+- ✅ Content review (with revision loop)
+- 🔜 Image generation
+- 🔜 Human approval dashboard
+- 🔜 Facebook publishing
+- 🔜 Weekly scheduling
 
-ISC
+---
 
-## Resources
+## Documentation Standards
 
-- [Project Plan](../plan.md) - Complete implementation plan
-- [Next.js Documentation](https://nextjs.org/docs)
-- [Prisma Documentation](https://www.prisma.io/docs)
-- [Google AI Studio](https://aistudio.google.com/)
-- [Meta Graph API](https://developers.facebook.com/docs/graph-api)
+Each phase completion report includes:
+- Executive summary
+- Implementation deliverables
+- Test results with evidence
+- Verification checklist
+- Performance metrics
+- Known limitations
+- Integration status
+- Files created/modified
+- Developer notes
+
+---
+
+## Contact & Support
+
+**Project Type:** Personal automation tool
+**Primary Language:** Burmese (မြန်မာဘာသာ)
+**Content Focus:** AI and technology topics
+**Target Platform:** Facebook Page
+
+---
+
+## Quick Links
+
+- **Implementation Plan:** [plan.md](./plan.md)
+- **Latest Completion Report:** [phase5-completion-report.md](./phase5-completion-report.md)
+- **Phase 5 Implementation:** [phase5-implementation.md](./phase5-implementation.md)
+- **Phase 4 Report:** [phase4-completion-report.md](./phase4-completion-report.md)
+- **Phase 3 Report:** [phase3-completion-report.md](./phase3-completion-report.md)
+- **Phase 2 Report:** [phase2-completion-report.md](./phase2-completion-report.md)
+- **Phase 1 Report:** [phase1-completion-report.md](./phase1-completion-report.md)
+
+---
+
+**Last Updated:** December 31, 2026
+**Documentation Version:** 1.5.0
