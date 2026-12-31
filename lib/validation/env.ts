@@ -12,8 +12,10 @@ const envSchema = z.object({
   ADMIN_USERNAME: z.string().min(1),
   ADMIN_PASSWORD_HASH: z.string().min(1),
 
+  // API Keys
+  GOOGLE_AI_API_KEY: z.string().min(1, "GOOGLE_AI_API_KEY is required for content generation"),
+
   // Optional API Keys (to be added in later phases)
-  GOOGLE_AI_API_KEY: z.string().optional(),
   CLOUDFLARE_R2_ACCESS_KEY_ID: z.string().optional(),
   CLOUDFLARE_R2_SECRET_ACCESS_KEY: z.string().optional(),
   CLOUDFLARE_R2_BUCKET_NAME: z.string().optional(),
