@@ -116,7 +116,7 @@ export async function generateContent(
       {
         model: "gemini-3.8-flash",
         temperature: 0.7,
-        maxOutputTokens: 2048,
+        maxOutputTokens: 4096,
       }
     );
 

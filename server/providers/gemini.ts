@@ -174,10 +174,27 @@ export async function generateJSONWithGemini<T = unknown>(
   try {
     // Extract JSON from markdown code blocks if present
     let jsonText = result.text.trim();
-    const jsonMatch = jsonText.match(/```(?:json)?\s*\n([\s\S]*?)\n```/);
+
+    // Try multiple patterns to extract JSON from markdown
+    // Pattern 1: ```json\n{...}\n```
+    let jsonMatch = jsonText.match(/```(?:json)?\s*\n([\s\S]*?)\n```/);
+
+    // Pattern 2: ```json\n{...}```  (no newline before closing)
+    if (!jsonMatch) {
+      jsonMatch = jsonText.match(/```(?:json)?\s*\n([\s\S]*?)```/);
+    }
+
+    // Pattern 3: ```{...}``` (no json label, no newlines)
+    if (!jsonMatch) {
+      jsonMatch = jsonText.match(/```\s*([\s\S]*?)\s*```/);
+    }
+
     if (jsonMatch) {
       jsonText = jsonMatch[1].trim();
     }
+
+    // Remove any remaining backticks
+    jsonText = jsonText.replace(/^```(?:json)?|```$/g, '').trim();
 
     const json = JSON.parse(jsonText) as T;
     return {
@@ -187,7 +204,7 @@ export async function generateJSONWithGemini<T = unknown>(
   } catch (error) {
     return {
       success: false,
-      error: `Failed to parse JSON from Gemini response: ${error instanceof Error ? error.message : "Unknown error"}`,
+      error: `Failed to parse JSON from Gemini response: ${error instanceof Error ? error.message : "Unknown error"}\n\nReceived text: ${result.text?.substring(0, 200)}...`,
       text: result.text,
     };
   }

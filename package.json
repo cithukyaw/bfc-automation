@@ -12,7 +12,9 @@
     "db:push": "prisma db push",
     "db:migrate": "prisma migrate dev",
     "db:studio": "prisma studio",
-    "db:seed": "tsx prisma/seed.ts"
+    "db:seed": "tsx prisma/seed.ts",
+    "test:workflow": "tsx scripts/test-full-workflow.ts",
+    "test:images": "tsx scripts/test-image-generation.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
@@ -21,6 +23,7 @@
   "author": "",
   "license": "ISC",
   "dependencies": {
+    "@aws-sdk/client-s3": "^3.1200.0",
     "@prisma/client": "^5.22.0",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.4",

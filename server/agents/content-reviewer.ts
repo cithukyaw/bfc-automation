@@ -128,7 +128,7 @@ export async function reviewContent(
       {
         model: "gemini-3.8-flash",
         temperature: 0.3, // Lower temperature for more consistent reviews
-        maxOutputTokens: 1024,
+        maxOutputTokens: 2048,
       }
     );
 

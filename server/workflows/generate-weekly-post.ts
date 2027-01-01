@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import { generateContent } from "@/server/agents/content-creator";
 import { reviewContent } from "@/server/agents/content-reviewer";
+import { generateAndStoreImage } from "@/server/services/image-service";
 import type {
   ContentCreatorInput,
   ContentCreatorOutput,
@@ -23,6 +24,8 @@ export interface WorkflowResult {
   status?: string;
   error?: string;
   revisionCount?: number;
+  imageGenerated?: boolean;
+  imageError?: string;
 }
 
 /**
@@ -379,17 +382,53 @@ export async function generateWeeklyPost(weeklyCycleKey: string): Promise<Workfl
       },
     });
 
-    // Update final post status
-    await prisma.post.update({
+    // Generate image (non-blocking - failure won't lose text draft)
+    let imageGenerated = false;
+    let imageError: string | undefined;
+
+    if (currentDraft && currentDraft.image_prompt) {
+      try {
+        const imageResult = await generateAndStoreImage(
+          post.id,
+          currentDraft.image_prompt
+        );
+
+        if (imageResult.success) {
+          imageGenerated = true;
+        } else {
+          imageError = imageResult.error;
+          // Keep the post in pending_approval even if image fails
+          // Administrator can regenerate image manually
+          console.warn(`Image generation failed for post ${post.id}:`, imageError);
+        }
+      } catch (error) {
+        imageError = error instanceof Error ? error.message : "Unknown image generation error";
+        console.error(`Image generation error for post ${post.id}:`, error);
+        // Continue workflow - don't fail entire generation due to image issue
+      }
+    }
+
+    // Update final post status (only if not already set by image service)
+    const currentPost = await prisma.post.findUnique({
       where: { id: post.id },
-      data: { status: finalStatus },
+      select: { status: true },
     });
+
+    // Only update status if it's not already set to pending_approval by image service
+    if (currentPost && currentPost.status !== "pending_approval") {
+      await prisma.post.update({
+        where: { id: post.id },
+        data: { status: finalStatus },
+      });
+    }
 
     return {
       success: true,
       postId: post.id,
       status: finalStatus,
       revisionCount: revisionAttempt,
+      imageGenerated,
+      imageError,
     };
   } catch (error) {
     return {

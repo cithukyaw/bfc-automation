@@ -27,19 +27,22 @@ model Topic {
 
 // Generated posts
 model Post {
-  id               String    @id @default(cuid())
-  topic_id         String    @map("topic_id")
-  title            String
-  content          String // Burmese post body
-  image_key        String?   @map("image_key") // Object-storage key
-  image_url        String?   @map("image_url") // Delivery URL
-  status           String    @default("queued") // queued, generating_text, reviewing, generating_image, pending_approval, approved, publishing, published, rejected, failed
-  weekly_cycle_key String    @unique @map("weekly_cycle_key") // Unique identifier for the weekly generation cycle
-  approved_at      DateTime? @map("approved_at")
-  published_at     DateTime? @map("published_at")
-  facebook_post_id String?   @map("facebook_post_id") // Facebook's returned post ID
-  created_at       DateTime  @default(now()) @map("created_at")
-  updated_at       DateTime  @updatedAt @map("updated_at")
+  id                  String    @id @default(cuid())
+  topic_id            String    @map("topic_id")
+  title               String
+  content             String // Burmese post body
+  image_key           String?   @map("image_key") // Object-storage key
+  image_url           String?   @map("image_url") // Delivery URL
+  image_prompt        String?   @map("image_prompt") // Prompt used for image generation
+  image_provider      String?   @map("image_provider") // Image generation provider name
+  image_generated_at  DateTime? @map("image_generated_at") // When image was generated
+  status              String    @default("queued") // queued, generating_text, reviewing, generating_image, pending_approval, approved, publishing, published, rejected, failed
+  weekly_cycle_key    String    @unique @map("weekly_cycle_key") // Unique identifier for the weekly generation cycle
+  approved_at         DateTime? @map("approved_at")
+  published_at        DateTime? @map("published_at")
+  facebook_post_id    String?   @map("facebook_post_id") // Facebook's returned post ID
+  created_at          DateTime  @default(now()) @map("created_at")
+  updated_at          DateTime  @updatedAt @map("updated_at")
 
   topic           Topic           @relation(fields: [topic_id], references: [id])
   generation_logs GenerationLog[]
@@ -49,13 +52,13 @@ model Post {
   @@map("posts")
 }
 
-// Generation logs for AI provider calls
+// Generation logs for AI provider calls (text and image)
 model GenerationLog {
   id             String   @id @default(cuid())
   post_id        String   @map("post_id")
-  provider       String // gemini, etc.
+  provider       String // gemini, dall-e, stability-ai, etc.
   model          String
-  agent_name     String   @map("agent_name") // content-creator, content-reviewer
+  agent_name     String   @map("agent_name") // content-creator, content-reviewer, image-generator
   prompt_version String?  @map("prompt_version")
   status         String // success, failure
   duration       Int? // milliseconds
