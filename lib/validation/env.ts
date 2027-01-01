@@ -22,6 +22,7 @@ const envSchema = z.object({
   CLOUDFLARE_R2_ENDPOINT: z.string().optional(),
   META_PAGE_ACCESS_TOKEN: z.string().optional(),
   META_PAGE_ID: z.string().optional(),
+  META_GRAPH_API_VERSION: z.string().regex(/^v\d+\.\d+$/).optional(),
   CRON_SECRET: z.string().optional(),
 });
 

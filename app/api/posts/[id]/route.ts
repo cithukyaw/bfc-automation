@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db/prisma";
 import {
   updatePostContentSchema,
   isValidStatusTransition,
+  type PostStatus,
 } from "@/lib/validation/post-schemas";
 
 /**
@@ -97,7 +98,12 @@ export async function PATCH(
 
     // Validate status transition if status changes
     if (newStatus !== currentPost.status) {
-      if (!isValidStatusTransition(currentPost.status as any, newStatus as any)) {
+      if (
+        !isValidStatusTransition(
+          currentPost.status as PostStatus,
+          newStatus as PostStatus
+        )
+      ) {
         return NextResponse.json(
           {
             error: `Invalid status transition from ${currentPost.status} to ${newStatus}`,
@@ -107,9 +113,9 @@ export async function PATCH(
       }
     }
 
-    // Update post
-    const updatedPost = await prisma.post.update({
-      where: { id },
+    // Update only if the status has not changed since it was fetched.
+    const updated = await prisma.post.updateMany({
+      where: { id, status: currentPost.status },
       data: {
         title,
         content,
@@ -118,9 +124,18 @@ export async function PATCH(
         // Clear approval timestamp if returning to pending
         approved_at: newStatus === "pending_approval" ? null : currentPost.approved_at,
       },
-      include: {
-        topic: true,
-      },
+    });
+
+    if (updated.count !== 1) {
+      return NextResponse.json(
+        { error: "Post status changed while editing. Reload before saving." },
+        { status: 409 }
+      );
+    }
+
+    const updatedPost = await prisma.post.findUnique({
+      where: { id },
+      include: { topic: true },
     });
 
     return NextResponse.json(updatedPost);

@@ -1,7 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/get-session";
 import { prisma } from "@/lib/db/prisma";
-import { canPublish, isValidStatusTransition } from "@/lib/validation/post-schemas";
+import {
+  canPublish,
+  type PostStatus,
+} from "@/lib/validation/post-schemas";
+import {
+  claimApprovedPostForPublishing,
+  FacebookPublishingError,
+  getFacebookPublishingConfig,
+  publishFacebookPhoto,
+  type FacebookPublishingConfig,
+} from "@/server/services/facebook-publishing";
+
+async function findPostWithPublishingLogs(id: string) {
+  return prisma.post.findUnique({
+    where: { id },
+    include: {
+      topic: true,
+      publishing_logs: {
+        orderBy: { attempt_at: "desc" },
+        take: 5,
+      },
+    },
+  });
+}
 
 /**
  * POST /api/posts/[id]/publish
@@ -11,6 +34,8 @@ export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  let publishMayHaveBeenSent = false;
+
   try {
     const session = await getSession();
     if (!session || !session.user) {
@@ -28,17 +53,17 @@ export async function POST(
       return NextResponse.json({ error: "Post not found" }, { status: 404 });
     }
 
-    // Enforce approval gate - only approved posts can be published
-    if (!canPublish(currentPost.status as any)) {
+    if (!canPublish(currentPost.status as PostStatus)) {
+      const postWithLogs = await findPostWithPublishingLogs(id);
       return NextResponse.json(
         {
           error: `Cannot publish post with status ${currentPost.status}. Only approved posts can be published.`,
+          post: postWithLogs,
         },
-        { status: 400 }
+        { status: 409 }
       );
     }
 
-    // Check if post has required content
     if (!currentPost.title || !currentPost.content) {
       return NextResponse.json(
         { error: "Post must have title and content before publishing" },
@@ -46,7 +71,6 @@ export async function POST(
       );
     }
 
-    // Check if post has image
     if (!currentPost.image_url) {
       return NextResponse.json(
         { error: "Post must have an image before publishing" },
@@ -54,88 +78,147 @@ export async function POST(
       );
     }
 
-    // Validate status transition
-    if (!isValidStatusTransition(currentPost.status as any, "publishing")) {
-      return NextResponse.json(
-        { error: "Invalid status transition" },
-        { status: 400 }
-      );
-    }
-
-    // Update status to publishing
-    await prisma.post.update({
-      where: { id },
-      data: { status: "publishing" },
-    });
-
+    let config: FacebookPublishingConfig;
     try {
-      // TODO: Implement Facebook publishing service in Phase 8
-      // For now, simulate publishing
-      const facebookPostId = `fb_${Date.now()}_${id.slice(0, 8)}`;
-
-      // Create publishing log
-      await prisma.publishingLog.create({
-        data: {
-          post_id: id,
-          status: "success",
-          facebook_response: JSON.stringify({
-            id: facebookPostId,
-            message: "Post published successfully (simulated)",
-          }),
-        },
-      });
-
-      // Update post to published
-      const updatedPost = await prisma.post.update({
-        where: { id },
-        data: {
-          status: "published",
-          published_at: new Date(),
-          facebook_post_id: facebookPostId,
-        },
-        include: {
-          topic: true,
-        },
-      });
-
-      return NextResponse.json({
-        ...updatedPost,
-        message: "Post published successfully (Phase 8 Facebook integration pending)",
-      });
-    } catch (publishError) {
-      console.error("Publishing error:", publishError);
-
-      // Log the failure
+      config = getFacebookPublishingConfig();
+    } catch (error) {
+      const message =
+        error instanceof FacebookPublishingError
+          ? error.message
+          : "Facebook publishing is not configured.";
       await prisma.publishingLog.create({
         data: {
           post_id: id,
           status: "failure",
-          error_message:
-            publishError instanceof Error
-              ? publishError.message
-              : "Unknown publishing error",
+          error_message: message,
         },
       });
-
-      // Update post status to failed
-      await prisma.post.update({
-        where: { id },
-        data: { status: "failed" },
-      });
-
+      const postWithLogs = await findPostWithPublishingLogs(id);
       return NextResponse.json(
-        {
-          error: "Failed to publish post to Facebook",
-          details:
-            publishError instanceof Error
-              ? publishError.message
-              : "Unknown error",
-        },
-        { status: 500 }
+        { error: message, post: postWithLogs },
+        { status: 503 }
       );
     }
-  } catch (error) {
-    console.error("Error in publish endpoint:", error);
+
+    const claim = await prisma.$transaction(async (transaction) => {
+      const claimed = await claimApprovedPostForPublishing(id, (args) =>
+        transaction.post.updateMany(args)
+      );
+
+      if (!claimed) {
+        return null;
+      }
+
+      const log = await transaction.publishingLog.create({
+        data: {
+          post_id: id,
+          status: "in_progress",
+        },
+      });
+
+      return log;
+    });
+
+    if (!claim) {
+      const postWithLogs = await findPostWithPublishingLogs(id);
+      return NextResponse.json(
+        {
+          error: "The post is no longer approved or is already being published.",
+          post: postWithLogs,
+        },
+        { status: 409 }
+      );
+    }
+
+    publishMayHaveBeenSent = true;
+    let publishResult;
+    try {
+      publishResult = await publishFacebookPhoto(
+        {
+          caption: `${currentPost.title}\n\n${currentPost.content}`,
+          imageUrl: currentPost.image_url,
+        },
+        config
+      );
+    } catch (error) {
+      const publishError =
+        error instanceof FacebookPublishingError
+          ? error
+          : new FacebookPublishingError(
+              "Facebook's response could not confirm whether the post was published. Check the Page before retrying.",
+              "uncertain"
+            );
+      const isUncertain = publishError.disposition === "uncertain";
+
+      await prisma.$transaction(async (transaction) => {
+        await transaction.publishingLog.update({
+          where: { id: claim.id },
+          data: {
+            status: isUncertain ? "uncertain" : "failure",
+            error_message: publishError.message,
+          },
+        });
+
+        if (!isUncertain) {
+          await transaction.post.updateMany({
+            where: { id, status: "publishing" },
+            data: { status: "approved" },
+          });
+        }
+      });
+
+      const postWithLogs = await findPostWithPublishingLogs(id);
+      return NextResponse.json(
+        {
+          error: publishError.message,
+          retryBlocked: isUncertain,
+          post: postWithLogs,
+        },
+        { status: isUncertain ? 503 : 502 }
+      );
+    }
+
+    await prisma.$transaction(async (transaction) => {
+      await transaction.publishingLog.update({
+        where: { id: claim.id },
+        data: {
+          status: "success",
+          facebook_response: JSON.stringify(publishResult.facebookResponse),
+        },
+      });
+
+      const published = await transaction.post.updateMany({
+        where: { id, status: "publishing" },
+        data: {
+          status: "published",
+          published_at: new Date(),
+          facebook_post_id: publishResult.facebookPostId,
+        },
+      });
+
+      if (published.count !== 1) {
+        throw new Error("Post state changed during Facebook publishing");
+      }
+    });
+
+    const updatedPost = await findPostWithPublishingLogs(id);
+
+    return NextResponse.json({
+      ...updatedPost,
+      message: "Post published successfully.",
+    });
+  } catch {
+    if (publishMayHaveBeenSent) {
+      return NextResponse.json(
+        {
+          error:
+            "Facebook may have received this post, but its result was not saved. Check the Page before retrying.",
+          retryBlocked: true,
+        },
+        { status: 503 }
+      );
+    }
+
     return NextResponse.json(
       { error: "Failed to publish post" },
       { status: 500 }

@@ -74,11 +74,11 @@ This folder contains comprehensive documentation for the Burmese Facebook Conten
 - Approval workflow with state management
 - Generation and publishing history
 
-### 🔜 Phase 8: Facebook Page Publishing
-- Meta Graph API integration
-- Page access token management
+### 🟡 Phase 8: Facebook Page Publishing (implemented; live test pending)
+- Server-side Meta Graph API integration
+- Page access token configuration and expiry guidance
 - Publishing with text and image
-- Duplicate prevention and retry logic
+- Duplicate prevention and explicit reconciliation before uncertain retries
 
 ### 🔜 Phase 9: Weekly Automation
 - Vercel Cron scheduled generation
@@ -147,7 +147,7 @@ Facebook Page
 | Image AI | TBD (Phase 6) | 🔜 |
 | Object Storage | Cloudflare R2 | 🔜 |
 | Hosting | Vercel | ✅ |
-| Publishing | Meta Graph API | 🔜 |
+| Publishing | Meta Graph API | 🟡 Implemented (live test pending) |
 
 ### Current Features
 

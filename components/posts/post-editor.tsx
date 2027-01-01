@@ -1,12 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ConfirmationDialog } from "@/components/confirmation-dialog";
 import { StatusBadge } from "./status-badge";
 import { PostPreview } from "./post-preview";
-import { PostStatus } from "@/lib/validation/post-schemas";
 
 interface Post {
   id: string;
@@ -57,7 +56,12 @@ interface PostEditorProps {
   post: Post;
 }
 
-type ConfirmationAction = "approve" | "reject" | "publish" | "regenerateImage";
+type ConfirmationAction =
+  | "approve"
+  | "reject"
+  | "publish"
+  | "regenerateImage"
+  | "reconcileRetry";
 
 const confirmationDialogDetails: Record<
   ConfirmationAction,
@@ -88,6 +92,13 @@ const confirmationDialogDetails: Record<
     confirmText: "Regenerate",
     confirmButtonClass: "bg-purple-600 hover:bg-purple-700",
   },
+  reconcileRetry: {
+    title: "Retry Facebook Publishing",
+    message:
+      "Check the Facebook Page first. Continue only if this post is not visible there; if it is visible or you cannot confirm the result, cancel and leave the attempt unresolved.",
+    confirmText: "Confirm No Post Exists",
+    confirmButtonClass: "bg-amber-600 hover:bg-amber-700",
+  },
 };
 
 export function PostEditor({ post: initialPost }: PostEditorProps) {
@@ -98,6 +109,10 @@ export function PostEditor({ post: initialPost }: PostEditorProps) {
   const [isProcessing, setIsProcessing] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [publishOutcomeUncertain, setPublishOutcomeUncertain] = useState(false);
+  const [stalePublishingLogId, setStalePublishingLogId] = useState<string | null>(
+    null
+  );
   const [confirmationAction, setConfirmationAction] =
     useState<ConfirmationAction | null>(null);
 
@@ -200,15 +215,58 @@ export function PostEditor({ post: initialPost }: PostEditorProps) {
 
       if (!response.ok) {
         const data = await response.json();
+        if (data.post) {
+          setPost(data.post);
+        }
+        if (data.retryBlocked) {
+          if (!data.post) {
+            setPost((currentPost) => ({ ...currentPost, status: "publishing" }));
+          }
+          setPublishOutcomeUncertain(true);
+          router.refresh();
+        }
         throw new Error(data.error || "Failed to publish post");
       }
 
       const result = await response.json();
       setPost(result);
+      setPublishOutcomeUncertain(false);
       setSuccessMessage(result.message || "Post published successfully");
       router.refresh();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to publish post");
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleResolvePublish = async () => {
+    setIsProcessing(true);
+    setError(null);
+    setSuccessMessage(null);
+
+    try {
+      const response = await fetch(`/api/posts/${post.id}/resolve-publish`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirmedNoPost: true }),
+      });
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || "Failed to reconcile Facebook publishing");
+      }
+
+      setPost(data.post);
+      setPublishOutcomeUncertain(false);
+      setSuccessMessage(data.message);
+      router.refresh();
+    } catch (err) {
+      setError(
+        err instanceof Error
+          ? err.message
+          : "Failed to reconcile Facebook publishing"
+      );
     } finally {
       setIsProcessing(false);
     }
@@ -254,6 +312,9 @@ export function PostEditor({ post: initialPost }: PostEditorProps) {
         case "publish":
           await handlePublish();
           break;
+        case "reconcileRetry":
+          await handleResolvePublish();
+          break;
         case "regenerateImage":
           await handleRegenerateImage();
           break;
@@ -268,6 +329,34 @@ export function PostEditor({ post: initialPost }: PostEditorProps) {
   const canReject = post.status === "pending_approval";
   const canPublish = post.status === "approved";
   const canRegenerateImage = !["published", "publishing"].includes(post.status);
+  const latestPublishingLog = post.publishing_logs?.[0];
+
+  useEffect(() => {
+    if (latestPublishingLog?.status !== "in_progress") {
+      return;
+    }
+
+    const staleAt =
+      new Date(latestPublishingLog.attempt_at).getTime() + 5 * 60 * 1000;
+    const timeout = setTimeout(
+      () => setStalePublishingLogId(latestPublishingLog.id),
+      Math.max(0, staleAt - Date.now())
+    );
+    return () => clearTimeout(timeout);
+  }, [
+    latestPublishingLog?.attempt_at,
+    latestPublishingLog?.id,
+    latestPublishingLog?.status,
+  ]);
+
+  const stalePublishingLog =
+    latestPublishingLog?.status === "in_progress" &&
+    stalePublishingLogId === latestPublishingLog.id;
+  const canResolvePublishing =
+    post.status === "publishing" &&
+    (publishOutcomeUncertain ||
+      latestPublishingLog?.status === "uncertain" ||
+      stalePublishingLog);
   const confirmationDetails = confirmationAction
     ? confirmationDialogDetails[confirmationAction]
     : null;
@@ -495,6 +584,30 @@ export function PostEditor({ post: initialPost }: PostEditorProps) {
                 </p>
               )}
 
+              {post.status === "publishing" && (
+                <div className="space-y-3 rounded border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900 dark:border-amber-700 dark:bg-amber-900/20 dark:text-amber-200">
+                  <p>
+                    The result may be uncertain. Check the Facebook Page before
+                    resolving this attempt; do not retry if the post is visible.
+                  </p>
+                  {canResolvePublishing ? (
+                    <button
+                      onClick={() => setConfirmationAction("reconcileRetry")}
+                      disabled={isProcessing}
+                      className="w-full rounded bg-amber-600 px-4 py-2 text-white transition hover:bg-amber-700 disabled:opacity-50"
+                    >
+                      Retry after confirming no post exists
+                    </button>
+                  ) : (
+                    <p>
+                      This request is still in progress. Reconciliation is
+                      available after five minutes if the server did not record
+                      a result.
+                    </p>
+                  )}
+                </div>
+              )}
+
               {post.facebook_post_id && (
                 <a
                   href={`https://facebook.com/${post.facebook_post_id}`}
@@ -639,6 +752,10 @@ export function PostEditor({ post: initialPost }: PostEditorProps) {
                     className={`border-l-4 pl-4 ${
                       log.status === "success"
                         ? "border-green-500"
+                        : ["uncertain", "in_progress"].includes(log.status)
+                        ? "border-amber-500"
+                        : log.status === "reconciled_retry"
+                        ? "border-blue-500"
                         : "border-red-500"
                     }`}
                   >
@@ -647,6 +764,10 @@ export function PostEditor({ post: initialPost }: PostEditorProps) {
                         className={`text-sm font-medium ${
                           log.status === "success"
                             ? "text-green-600 dark:text-green-400"
+                            : ["uncertain", "in_progress"].includes(log.status)
+                            ? "text-amber-600 dark:text-amber-400"
+                            : log.status === "reconciled_retry"
+                            ? "text-blue-600 dark:text-blue-400"
                             : "text-red-600 dark:text-red-400"
                         }`}
                       >
@@ -657,7 +778,7 @@ export function PostEditor({ post: initialPost }: PostEditorProps) {
                       </span>
                     </div>
                     {log.error_message && (
-                      <div className="text-sm text-red-600 dark:text-red-400">
+                      <div className="text-sm text-gray-700 dark:text-gray-300">
                         {log.error_message}
                       </div>
                     )}

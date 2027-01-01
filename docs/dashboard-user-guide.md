@@ -104,17 +104,18 @@ The dashboard shows:
 4. Confirm the action
 
 ### What Happens:
-- Status changes to "Publishing" then "Published"
-- Post is sent to your Facebook Page (Phase 8 will implement actual API)
+- Status changes to "Publishing" while the server sends the post to the configured Page
+- A confirmed successful response changes the status to "Published"
 - Facebook post ID is recorded
 - Publish timestamp recorded
 - Publishing log entry created
 
 ### If Publishing Fails:
 - Error message displayed at the top of the page
-- Status changes to "Failed"
-- Publishing log shows error details
-- You can retry publishing after fixing issues
+- Definite Meta rejections are recorded and leave the post approved for an explicit retry after fixing the issue
+- An uncertain timeout keeps the post in "Publishing" and blocks ordinary retry
+- Check the Facebook Page before using the reconciliation action; retry only after confirming the post is not visible
+- Error details are available in publishing history; access tokens are not shown
 
 ## Image Management
 
@@ -139,7 +140,7 @@ The dashboard shows:
 | **Generating Image** | Creating illustration | None (automatic) |
 | **Pending Approval** | Waiting for your review | Approve, Reject, Edit |
 | **Approved** | Ready to publish | Publish, Edit (demotes to pending) |
-| **Publishing** | Sending to Facebook | None (brief transition) |
+| **Publishing** | Sending to Facebook or awaiting reconciliation | Check the Page; retry only after confirming no post exists |
 | **Published** | Live on Facebook | View on Facebook |
 | **Rejected** | You rejected this post | Edit (to reconsider) |
 | **Failed** | Generation or publishing failed | Retry (manual intervention) |
@@ -153,7 +154,7 @@ Each post shows:
   - Issues found
   - Suggestions
 - **Publishing Logs:** Publishing attempts
-  - Success/failure
+  - Success, rejection, and uncertain outcomes
   - Error messages
   - Timestamps
 
@@ -179,7 +180,7 @@ This helps you understand:
 4. ✓ Ready for public viewing
 
 ### After Publishing:
-1. Click **View on Facebook** to verify (Phase 8)
+1. Click **View on Facebook** to verify
 2. Monitor engagement (outside this system)
 3. Note any issues for future improvements
 
@@ -192,6 +193,11 @@ This helps you understand:
 ### "Post must have an image before publishing"
 - Image generation may have failed
 - Wait for image or regenerate (Phase 6)
+
+### "The Page access token is expired or invalid"
+- Obtain a fresh Page access token from the configured Meta app with the required Page publishing permissions
+- Replace `META_PAGE_ACCESS_TOKEN` in the server environment and restart or redeploy
+- Retry only after confirming the previous attempt was rejected; for an uncertain attempt, check the Page first
 
 ### "Cannot approve post with status X"
 - Only "Pending Approval" posts can be approved

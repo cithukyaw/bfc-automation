@@ -11,8 +11,8 @@
 | Phase 4 | ✅ Complete | - | Content Creator Agent |
 | Phase 5 | ✅ Complete | - | Content Reviewer Agent |
 | **Phase 6** | ✅ **Complete** | **Jan 1, 2027** | **[docs/phase-6-image-generation.md](./phase-6-image-generation.md)** |
-| Phase 7 | 🔄 Next | - | Review and Approval Dashboard |
-| Phase 8 | ⏳ Pending | - | Facebook Page Publishing |
+| Phase 7 | ✅ Complete | Jan 1, 2027 | Review and Approval Dashboard |
+| Phase 8 | 🟡 Implemented (live test pending) | Jan 1, 2027 | [Facebook Page Publishing](./phase-8-facebook-publishing.md) |
 | Phase 9 | ⏳ Pending | - | Weekly Automation |
 | Phase 10 | ⏳ Pending | - | Notifications and Reliability |
 | Phase 11 | ⏳ Pending | - | Testing and Launch |
@@ -161,8 +161,8 @@ None. Implementation complete and ready for Phase 7 integration.
 
 1. **Setup:** Configure environment variables and R2 bucket
 2. **Test:** Run test suite to verify configuration
-3. **Phase 7:** Integrate ImagePreview into review dashboard
-4. **Phase 8:** Include images in Facebook publishing
+3. **Phase 7:** Review and approval dashboard is implemented
+4. **Phase 8:** Configure server-side Meta credentials and publish an approved test post
 
 ## Workflow Status
 
@@ -175,8 +175,8 @@ The system can now:
 4. ✅ Generate relevant illustration images
 5. ✅ Store images in cloud storage
 6. ✅ Track all generation metadata
-7. ⏳ Manual approval (Phase 7)
-8. ⏳ Publish to Facebook (Phase 8)
+7. ✅ Manual approval (Phase 7)
+8. 🟡 Publish to Facebook through Graph API (live test pending)
 9. ⏳ Weekly automation (Phase 9)
 
 ### Integration Points
@@ -185,8 +185,8 @@ Phase 6 integrates with:
 - ✅ Phase 2: Database schema extended
 - ✅ Phase 4: Uses Content Creator's image_prompt
 - ✅ Phase 5: Workflow includes image after review
-- 🔄 Phase 7: ImagePreview component ready for dashboard
-- 🔄 Phase 8: Images ready for Facebook publishing
+- ✅ Phase 7: Review dashboard and approval gate implemented
+- 🟡 Phase 8: Graph API publishing implemented; live Page test pending
 
 ## Documentation
 
@@ -194,6 +194,7 @@ Phase 6 integrates with:
 - [Phase 6 Implementation Guide](./phase-6-image-generation.md)
 - [Phase 6 Quick Start](./phase-6-quick-start.md)
 - [Phase 6 Complete Summary](../PHASE-6-COMPLETE.md)
+- [Phase 8 Facebook Publishing](./phase-8-facebook-publishing.md)
 
 ### References
 - [OpenAI DALL-E API](https://platform.openai.com/docs/guides/images)
@@ -201,14 +202,14 @@ Phase 6 integrates with:
 - [Cloudflare R2](https://developers.cloudflare.com/r2/)
 - [AWS SDK for JavaScript v3](https://docs.aws.amazon.com/AWSJavaScriptSDK/v3/latest/)
 
-## Ready for Phase 7
+## Phase 8 Verification Status
 
-Phase 6 is **production ready** pending environment configuration. All code complete, tested, and documented.
+Phase 8 code is implemented and covered by mocked provider checks. A real Page publish remains a manual verification because it creates a public Facebook post.
 
-The next phase (Phase 7: Review and Approval Dashboard) can now integrate the ImagePreview component and display generated images in the admin interface.
+The next step is to verify the configured Meta app, Page token, and Page permissions, then publish an approved test post using the procedure in the phase 8 guide.
 
 ---
 
 **Last Updated:** January 1, 2027
-**Current Phase:** Phase 6 Complete
-**Next Phase:** Phase 7 - Review and Approval Dashboard
+**Current Phase:** Phase 8 Implemented (live verification pending)
+**Next Phase:** Phase 9 - Weekly Automation

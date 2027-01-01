@@ -28,7 +28,7 @@ export const ALLOWED_STATUS_TRANSITIONS: Record<PostStatus, PostStatus[]> = {
   generating_image: ["pending_approval", "failed"],
   pending_approval: ["approved", "rejected"],
   approved: ["publishing", "pending_approval"], // Can return to pending if edited
-  publishing: ["published", "failed"],
+  publishing: ["approved", "published", "failed"],
   published: [], // Terminal state
   rejected: ["pending_approval"], // Can be reconsidered
   failed: ["queued"], // Can retry

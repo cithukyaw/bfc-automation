@@ -14,7 +14,8 @@
     "db:studio": "prisma studio",
     "db:seed": "tsx prisma/seed.ts",
     "test:workflow": "tsx scripts/test-full-workflow.ts",
-    "test:images": "tsx scripts/test-image-generation.ts"
+    "test:images": "tsx scripts/test-image-generation.ts",
+    "test:facebook-publishing": "tsx scripts/test-facebook-publishing.ts"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
