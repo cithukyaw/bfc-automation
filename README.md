@@ -2,13 +2,13 @@
 
 Weekly Burmese Facebook Content Automation - A personal application that prepares and publishes one Burmese-language AI/technology post per week to a Facebook Page.
 
-## Phase 1 - Project Foundation ✅
+## Project Foundation
 
 This is the initial setup with:
 - Next.js 16.5 with App Router
 - TypeScript
 - Tailwind CSS
-- Prisma ORM with SQLite (local) / PostgreSQL (production)
+- Prisma ORM with PostgreSQL
 - NextAuth.js for admin authentication
 - Protected admin routes
 
@@ -71,37 +71,45 @@ Update these in your `.env` file:
 
 ```
 app/
-  (admin)/          # Protected admin routes
-    dashboard/      # Main dashboard
-    posts/          # Post management (Phase 7)
-    topics/         # Topic management (Phase 3)
+  (admin)/          # Protected admin pages
+    dashboard/      # Admin dashboard
+    posts/          # Post review, editing, and publishing UI
+    topics/         # Topic management UI
   api/
-    auth/           # NextAuth endpoints
+    auth/           # NextAuth handler
     health/         # Health check endpoint
+    posts/          # Post, image, approval, and publishing APIs
+    topics/         # Topic management APIs
   auth/
     signin/         # Sign-in page
-components/         # Reusable React components
+components/         # Shared UI components
+  posts/            # Post editor, preview, and status components
 lib/
-  auth/             # Authentication utilities
-  db/               # Database client
-  validation/       # Zod schemas and env validation
+  auth/             # Authentication helpers
+  db/               # Shared Prisma client
+  validation/       # Request and environment Zod schemas
 prisma/
-  schema.prisma     # Database schema
-server/             # Server-side services (future phases)
-  agents/           # AI agents (Phase 4-5)
-  providers/        # External API providers (Phase 4+)
-  services/         # Business logic services (Phase 6+)
-  workflows/        # Workflow orchestration (Phase 9)
+  migrations/       # PostgreSQL schema migrations
+  schema.prisma     # Prisma data model
+  seed.ts           # Initial topic data
+scripts/            # Setup, diagnostics, and integration checks
+docs/               # Setup guides, feature notes, and phase documentation
+server/             # Server-only content generation and integrations
+  agents/           # Content creator, reviewer, and prompts
+  providers/        # Gemini and image-generation providers
+  services/         # Topic, image, storage, and Facebook publishing logic
+  workflows/        # Weekly post-generation orchestration
 ```
 
 ## Database Schema
 
 The Prisma schema includes:
 
-- **Topics**: Curated content topics
-- **Posts**: Generated posts with status tracking
-- **GenerationLog**: AI provider call logs
-- **PublishingLog**: Facebook API call logs
+- **Topics**: Curated content topics and their availability or usage status.
+- **Posts**: Generated Burmese content, image metadata, workflow status, approval and publishing timestamps, and the Facebook post ID. A unique weekly cycle key prevents duplicate posts for a cycle.
+- **GenerationLog**: Text and image provider call results, including agent, model, timing, and usage details.
+- **ReviewLog**: Content review decisions, revision attempts, issues, and suggestions.
+- **PublishingLog**: Facebook publishing attempt status and sanitized response or error details.
 
 ## Available Scripts
 
@@ -109,10 +117,15 @@ The Prisma schema includes:
 - `npm run build` - Build for production
 - `npm start` - Start production server
 - `npm run lint` - Run ESLint
+- `npm run setup` - Run the environment setup script
 - `npm run db:generate` - Generate Prisma Client
 - `npm run db:push` - Push schema to database (no migrations)
 - `npm run db:migrate` - Create and run migrations
 - `npm run db:studio` - Open Prisma Studio
+- `npm run db:seed` - Seed the configured database
+- `npm run test:workflow` - Run the full workflow integration script (may call providers and write to the database)
+- `npm run test:images` - Run image-generation integration checks (may call providers and upload images)
+- `npm run test:facebook-publishing` - Run isolated Facebook publishing checks (no Facebook API calls)
 
 ## Environment Variables
 
@@ -136,25 +149,26 @@ The app uses PostgreSQL for both local development and production. For productio
 3. Add to Vercel environment variables or `.env.production`
 4. Deploy - migrations will run automatically
 
-## Phase 1 Acceptance Criteria
+## Phase-by-Phase Implementation Plan
 
-- ✅ Next.js app deploys successfully
-- ✅ Admin-only pages require authentication
-- ✅ App can read and write database records
-- ✅ Environment variables validated
-- ✅ Secrets not in Git or client bundle
-- ✅ Health check endpoint available
-- ✅ Project structure follows plan
+- Phase 1 — Project Foundation ✅
+- Phase 2 — Database Design ✅
+- Phase 3 — Topic Management ✅
+- Phase 4 — Implement the Content Creator Agent ✅
+- Phase 5 — Implement the Content Reviewer Agent ✅
+- Phase 6 — Image Generation and Storage ✅
+- Phase 7 — Post Management, Review and Approval Dashboard ✅
+- Phase 8 — Facebook Page Publishing ✅
+- Phase 9 — Weekly Automation
+- Phase 10 — Notifications and Operational Reliability
+- Phase 11 — Testing and Launch
+
+See [plan.md](/plan.md) for more details.
 
 ## Next Steps
 
-- **Phase 2**: Implement full database design and migrations
-- **Phase 3**: Build topic management UI
-- **Phase 4**: Implement Content Creator agent (Gemini)
-- **Phase 5**: Implement Content Reviewer agent
-- **Phase 6**: Image generation and storage
-- **Phase 7**: Review and approval dashboard
-- **Phase 8**: Facebook Page publishing
+Phases 1–8 are implemented. Remaining planned work:
+
 - **Phase 9**: Weekly automation with Vercel Cron
 - **Phase 10**: Notifications and monitoring
 - **Phase 11**: Testing and launch
