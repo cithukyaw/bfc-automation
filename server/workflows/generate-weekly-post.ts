@@ -161,6 +161,7 @@ async function updatePostContent(postId: string, content: ContentCreatorOutput) 
     data: {
       title: content.title,
       content: content.content,
+      image_prompt: content.image_prompt,
       updated_at: new Date(),
     },
   });
