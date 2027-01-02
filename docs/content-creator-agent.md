@@ -293,7 +293,7 @@ The Content Creator Agent is used in the weekly content generation workflow:
 # Required
 GOOGLE_AI_API_KEY="your-gemini-api-key"
 
-# Optional (uses defaults if not set)
+# Optional: shared model for content generation and review (defaults to gemini-3.8-flash)
 GEMINI_MODEL="gemini-3.8-flash"
 ```
 
@@ -312,7 +312,7 @@ Default settings in `generateContent()`:
 
 ```typescript
 {
-  model: "gemini-3.8-flash",
+  model: env.GEMINI_MODEL, // Shared GEMINI_MODEL environment setting
   temperature: 0.7,      // Balance creativity and consistency
   maxOutputTokens: 2048, // Enough for detailed posts
   topP: 0.95,

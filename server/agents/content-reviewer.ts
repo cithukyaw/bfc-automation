@@ -6,6 +6,7 @@ import {
   contentReviewerOutputSchema,
   type AgentResult,
 } from "@/lib/validation/agent-schemas";
+import { env } from "@/lib/validation/env";
 import { generateJSONWithGemini } from "@/server/providers/gemini";
 
 /**
@@ -126,7 +127,7 @@ export async function reviewContent(
       systemPrompt,
       userPrompt,
       {
-        model: "gemini-3.8-flash",
+        model: env.GEMINI_MODEL,
         temperature: 0.3, // Lower temperature for more consistent reviews
         maxOutputTokens: 2048,
       }
@@ -140,7 +141,7 @@ export async function reviewContent(
         error: result.error || "Failed to review content",
         metadata: {
           provider: "gemini",
-          model: "gemini-3.8-flash",
+          model: env.GEMINI_MODEL,
           promptVersion: PROMPT_VERSION,
           tokensUsed: result.tokensUsed,
           durationMs,
@@ -158,7 +159,7 @@ export async function reviewContent(
         error: `Review output failed validation: ${validationResult.error.message}`,
         metadata: {
           provider: "gemini",
-          model: "gemini-3.8-flash",
+          model: env.GEMINI_MODEL,
           promptVersion: PROMPT_VERSION,
           tokensUsed: result.tokensUsed,
           durationMs,
@@ -172,7 +173,7 @@ export async function reviewContent(
       data: validationResult.data,
       metadata: {
         provider: "gemini",
-        model: "gemini-3.8-flash",
+        model: env.GEMINI_MODEL,
         promptVersion: PROMPT_VERSION,
         tokensUsed: result.tokensUsed,
         durationMs,
@@ -186,7 +187,7 @@ export async function reviewContent(
       error: error instanceof Error ? error.message : "Unknown error during content review",
       metadata: {
         provider: "gemini",
-        model: "gemini-3.8-flash",
+        model: env.GEMINI_MODEL,
         promptVersion: PROMPT_VERSION,
         durationMs,
         timestamp: new Date(),

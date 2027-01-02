@@ -6,6 +6,7 @@ import {
   contentCreatorOutputSchema,
   type AgentResult,
 } from "@/lib/validation/agent-schemas";
+import { env } from "@/lib/validation/env";
 import { generateJSONWithGemini } from "@/server/providers/gemini";
 
 /**
@@ -114,7 +115,7 @@ export async function generateContent(
       systemPrompt,
       userPrompt,
       {
-        model: "gemini-3.8-flash",
+        model: env.GEMINI_MODEL,
         temperature: 0.7,
         maxOutputTokens: 4096,
       }
@@ -128,7 +129,7 @@ export async function generateContent(
         error: result.error || "Failed to generate content",
         metadata: {
           provider: "gemini",
-          model: "gemini-3.8-flash",
+          model: env.GEMINI_MODEL,
           promptVersion: PROMPT_VERSION,
           tokensUsed: result.tokensUsed,
           durationMs,
@@ -146,7 +147,7 @@ export async function generateContent(
         error: `Generated content failed validation: ${validationResult.error.message}`,
         metadata: {
           provider: "gemini",
-          model: "gemini-3.8-flash",
+          model: env.GEMINI_MODEL,
           promptVersion: PROMPT_VERSION,
           tokensUsed: result.tokensUsed,
           durationMs,
@@ -160,7 +161,7 @@ export async function generateContent(
       data: validationResult.data,
       metadata: {
         provider: "gemini",
-        model: "gemini-3.8-flash",
+        model: env.GEMINI_MODEL,
         promptVersion: PROMPT_VERSION,
         tokensUsed: result.tokensUsed,
         durationMs,
@@ -174,7 +175,7 @@ export async function generateContent(
       error: error instanceof Error ? error.message : "Unknown error during content generation",
       metadata: {
         provider: "gemini",
-        model: "gemini-3.8-flash",
+        model: env.GEMINI_MODEL,
         promptVersion: PROMPT_VERSION,
         durationMs,
         timestamp: new Date(),

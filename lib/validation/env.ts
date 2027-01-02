@@ -14,6 +14,7 @@ const envSchema = z.object({
 
   // API Keys
   GOOGLE_AI_API_KEY: z.string().min(1, "GOOGLE_AI_API_KEY is required for content generation"),
+  GEMINI_MODEL: z.string().min(1).default("gemini-3.8-flash"),
 
   // Optional API Keys (to be added in later phases)
   CLOUDFLARE_R2_ACCESS_KEY_ID: z.string().optional(),
