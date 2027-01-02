@@ -314,7 +314,7 @@ Default settings in `generateContent()`:
 {
   model: env.GEMINI_MODEL, // Shared GEMINI_MODEL environment setting
   temperature: 0.7,      // Balance creativity and consistency
-  maxOutputTokens: 2048, // Enough for detailed posts
+  maxOutputTokens: 8192, // Leaves room for the post, image prompt, and model reasoning
   topP: 0.95,
   topK: 40,
 }
