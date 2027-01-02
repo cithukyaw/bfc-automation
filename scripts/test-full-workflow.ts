@@ -220,6 +220,10 @@ async function testFullWorkflow() {
     log(`  Total Time: ${(totalTime / 1000).toFixed(1)}s`, "cyan");
     log(`  Content: ${post.content.length} chars in Burmese`, "blue");
     log(`  Image: ${result.imageGenerated ? "✅ Generated" : "⚠️  Failed"}`, result.imageGenerated ? "green" : "yellow");
+    if (!result.imageGenerated) {
+      const imageError = result.imageError || logs.find((entry) => entry.agent_name === "image-generator" && entry.error_message)?.error_message;
+      log(`  Image error: ${imageError || "No error details were recorded; see generation logs above."}`, "red");
+    }
     log(`  Provider: ${post.image_provider || "N/A"}`, "blue");
     log(`  Cost: $0.00 (Cloudflare Workers AI + R2)`, "green");
 
