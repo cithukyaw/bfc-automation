@@ -28,6 +28,10 @@ const statusConfig: Record<
     label: "Pending Approval",
     className: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-300",
   },
+  needs_human_attention: {
+    label: "Needs Human Attention",
+    className: "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-300",
+  },
   approved: {
     label: "Approved",
     className: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-300",

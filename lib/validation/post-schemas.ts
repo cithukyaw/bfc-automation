@@ -9,6 +9,7 @@ export const POST_STATUSES = [
   "reviewing",
   "generating_image",
   "pending_approval",
+  "needs_human_attention",
   "approved",
   "publishing",
   "published",
@@ -24,9 +25,16 @@ export type PostStatus = (typeof POST_STATUSES)[number];
 export const ALLOWED_STATUS_TRANSITIONS: Record<PostStatus, PostStatus[]> = {
   queued: ["generating_text", "failed"],
   generating_text: ["reviewing", "failed"],
-  reviewing: ["generating_text", "generating_image", "pending_approval", "failed"],
+  reviewing: [
+    "generating_text",
+    "generating_image",
+    "pending_approval",
+    "needs_human_attention",
+    "failed",
+  ],
   generating_image: ["pending_approval", "failed"],
   pending_approval: ["approved", "rejected"],
+  needs_human_attention: ["approved", "rejected"],
   approved: ["publishing", "pending_approval"], // Can return to pending if edited
   publishing: ["approved", "published", "failed"],
   published: [], // Terminal state

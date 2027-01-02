@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import {
   canPublish,
   isValidStatusTransition,
+  POST_STATUSES,
   type PostStatus,
 } from "../lib/validation/post-schemas";
 import {
@@ -132,6 +133,12 @@ async function testConfigurationAndApprovalGate() {
   assert.equal(canPublish("pending_approval"), false);
   assert.equal(canPublish("rejected"), false);
   assert.equal(isValidStatusTransition("publishing", "approved"), true);
+
+  const needsHumanAttention = "needs_human_attention" as PostStatus;
+  assert.equal(POST_STATUSES.includes(needsHumanAttention), true);
+  assert.equal(canPublish(needsHumanAttention), false);
+  assert.equal(isValidStatusTransition(needsHumanAttention, "approved"), true);
+  assert.equal(isValidStatusTransition(needsHumanAttention, "rejected"), true);
 }
 
 async function testAtomicClaimBlocksDuplicateAttempt() {

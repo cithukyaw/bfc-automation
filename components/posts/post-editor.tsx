@@ -325,8 +325,10 @@ export function PostEditor({ post: initialPost }: PostEditorProps) {
   };
 
   const canEdit = !["published", "publishing"].includes(post.status);
-  const canApprove = post.status === "pending_approval";
-  const canReject = post.status === "pending_approval";
+  const canApprove = ["pending_approval", "needs_human_attention"].includes(
+    post.status
+  );
+  const canReject = canApprove;
   const canPublish = post.status === "approved";
   const canRegenerateImage = !["published", "publishing"].includes(post.status);
   const latestPublishingLog = post.publishing_logs?.[0];

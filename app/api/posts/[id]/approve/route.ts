@@ -1,7 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSession } from "@/lib/auth/get-session";
 import { prisma } from "@/lib/db/prisma";
-import { isValidStatusTransition } from "@/lib/validation/post-schemas";
+import {
+  isValidStatusTransition,
+  type PostStatus,
+} from "@/lib/validation/post-schemas";
 
 /**
  * POST /api/posts/[id]/approve
@@ -29,10 +32,12 @@ export async function POST(
     }
 
     // Validate status transition
-    if (!isValidStatusTransition(currentPost.status as any, "approved")) {
+    if (
+      !isValidStatusTransition(currentPost.status as PostStatus, "approved")
+    ) {
       return NextResponse.json(
         {
-          error: `Cannot approve post with status ${currentPost.status}. Only pending_approval posts can be approved.`,
+          error: `Cannot approve post with status ${currentPost.status}. Only pending_approval or needs_human_attention posts can be approved.`,
         },
         { status: 400 }
       );
