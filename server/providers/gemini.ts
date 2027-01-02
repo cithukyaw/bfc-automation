@@ -9,6 +9,7 @@ export interface GeminiConfig {
   maxOutputTokens?: number;
   topP?: number;
   topK?: number;
+  responseMimeType?: "application/json";
 }
 
 /**
@@ -47,11 +48,6 @@ export interface GeminiResult {
 }
 
 /**
- * Default Gemini model
- */
-const DEFAULT_MODEL = "gemini-3.8-flash";
-
-/**
  * Gemini API endpoint
  */
 const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
@@ -78,7 +74,7 @@ export async function generateWithGemini(
     };
   }
 
-  const model = config.model || DEFAULT_MODEL;
+  const model = config.model || env.GEMINI_MODEL;
   const url = `${GEMINI_API_BASE}/${model}:generateContent?key=${apiKey}`;
 
   const requestBody = {
@@ -96,6 +92,7 @@ export async function generateWithGemini(
       maxOutputTokens: config.maxOutputTokens ?? 2048,
       topP: config.topP ?? 0.95,
       topK: config.topK ?? 40,
+      responseMimeType: config.responseMimeType,
     },
   };
 
@@ -164,10 +161,21 @@ export async function generateJSONWithGemini<T = unknown>(
   userPrompt: string,
   config: GeminiConfig = {}
 ): Promise<GeminiResult & { json?: T }> {
-  const result = await generateWithGemini(systemPrompt, userPrompt, config);
+  const result = await generateWithGemini(systemPrompt, userPrompt, {
+    ...config,
+    responseMimeType: "application/json",
+  });
 
   if (!result.success || !result.text) {
     return result;
+  }
+
+  if (result.finishReason === "MAX_TOKENS") {
+    return {
+      ...result,
+      success: false,
+      error: `Gemini response was truncated after reaching maxOutputTokens (${config.maxOutputTokens ?? 2048})`,
+    };
   }
 
   // Try to parse JSON from the response
